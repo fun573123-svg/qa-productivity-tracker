@@ -137,17 +137,56 @@ async function loadProfileAndData(){
  await refreshData();
 }
 async function refreshData(){
- msg('Loading shared cloud data...');
- const [er,dr]=await Promise.all([
-   sb.from('employees').select('name').order('name'),
-   sb.from('daily_entries').select('id, employee_name, entry_date, audits, briefings, status, notes').order('entry_date',{ascending:false})
- ]);
- if(er.error){msg('Employees load error: '+er.error.message);return}
- if(dr.error){msg('Daily entries load error: '+dr.error.message);return}
- people=(er.data||[]).map(x=>x.name).filter(Boolean);
- data=(dr.data||[]).map(x=>({id:x.id,date:x.entry_date,name:x.employee_name,status:x.status||'Working',audits:Number(x.audits)||0,briefings:Number(x.briefings)||0,notes:x.notes||''}));
- render();
- msg('Connected · '+(currentUser.email||'User')+' · Role: '+role+' · Shared cloud data');
+  msg('Loading shared cloud data...');
+
+  const [er,dr] = await Promise.all([
+    sb.from('employees')
+      .select('name')
+      .order('name'),
+
+    sb.from('daily_entries')
+      .select('id, employee_name, entry_date, audits, briefings, status, notes')
+      .order('entry_date', {ascending:false})
+  ]);
+
+  if(er.error){
+    msg('Employees load error: '+er.error.message);
+    return;
+  }
+
+  if(dr.error){
+    msg('Daily entries load error: '+dr.error.message);
+    return;
+  }
+
+  alert(
+    'Diagnostic Result:\n\n' +
+    'Employees returned = '+(er.data||[]).length +
+    '\nDaily entries returned = '+(dr.data||[]).length
+  );
+
+  people = (er.data||[])
+    .map(x => x.name)
+    .filter(Boolean);
+
+  data = (dr.data||[]).map(x => ({
+    id:x.id,
+    date:x.entry_date,
+    name:x.employee_name,
+    status:x.status||'Working',
+    audits:Number(x.audits)||0,
+    briefings:Number(x.briefings)||0,
+    notes:x.notes||''
+  }));
+
+  render();
+
+  msg(
+    'Connected · '+
+    (currentUser.email||'User')+
+    ' · Role: '+role+
+    ' · Shared cloud data'
+  );
 }
 function populate(){
  const old=$('employee').value,lo=$('lookup').value;
