@@ -137,8 +137,9 @@ async function loadProfileAndData(){
  await refreshData();
 }
 
+
 async function refreshData(){
-  msg('Testing direct Supabase API...');
+  msg('Loading shared cloud data...');
 
   const {data: sessionData, error: sessionError} =
     await sb.auth.getSession();
@@ -146,49 +147,76 @@ async function refreshData(){
   const session = sessionData?.session;
 
   if(sessionError || !session){
-    alert('Session missing: '+(sessionError?.message||'No session'));
+    msg('Login session missing. Please login again.');
     return;
   }
+
+  const base = SUPABASE_URL.replace(/\/+$/, '');
 
   const headers = {
     'apikey': SUPABASE_ANON_KEY,
-    'Authorization': 'Bearer '+session.access_token,
-    'Content-Type': 'application/json'
+    'Authorization': 'Bearer '+session.access_token
   };
 
-  let employeeResult = {};
-  let entryResult = {};
-
   try{
-    const employeeResponse = await fetch(
-      SUPABASE_URL+'/rest/v1/employees?select=name&order=name',
-      {headers}
+    const [employeeResponse, entryResponse] = await Promise.all([
+      fetch(
+        base+'/rest/v1/employees?select=name&order=name',
+        {headers}
+      ),
+      fetch(
+        base+'/rest/v1/daily_entries?select=id,employee_name,entry_date,audits,briefings,status,notes&order=entry_date.desc',
+        {headers}
+      )
+    ]);
+
+    if(!employeeResponse.ok){
+      throw new Error(
+        'Employees: '+employeeResponse.status+' '+
+        await employeeResponse.text()
+      );
+    }
+
+    if(!entryResponse.ok){
+      throw new Error(
+        'Daily entries: '+entryResponse.status+' '+
+        await entryResponse.text()
+      );
+    }
+
+    const employeeRows = await employeeResponse.json();
+    const entryRows = await entryResponse.json();
+
+    people = employeeRows
+      .map(x => x.name)
+      .filter(Boolean);
+
+    data = entryRows.map(x => ({
+      id: x.id,
+      date: x.entry_date,
+      name: x.employee_name,
+      status: x.status || 'Working',
+      audits: Number(x.audits) || 0,
+      briefings: Number(x.briefings) || 0,
+      notes: x.notes || ''
+    }));
+
+    render();
+
+    msg(
+      'Connected · '+(currentUser.email || 'User')+
+      ' · Role: '+role+
+      ' · Employees: '+people.length+
+      ' · Entries: '+data.length
     );
 
-    employeeResult.status = employeeResponse.status;
-    employeeResult.body = await employeeResponse.text();
-
-    const entryResponse = await fetch(
-      SUPABASE_URL+'/rest/v1/daily_entries?select=id,employee_name,entry_date,audits,briefings,status,notes&order=entry_date.desc',
-      {headers}
-    );
-
-    entryResult.status = entryResponse.status;
-    entryResult.body = await entryResponse.text();
-
-  }catch(e){
-    alert('Network error: '+e.message);
-    return;
+  }catch(error){
+    console.error(error);
+    msg('Cloud data error: '+error.message);
+    alert('Cloud data error:\n'+error.message);
   }
-
-  alert(
-    'DIRECT API TEST\n\n'+
-    'EMPLOYEES HTTP: '+employeeResult.status+
-    '\nEMPLOYEES RESPONSE:\n'+employeeResult.body.substring(0,1200)+
-    '\n\nDAILY ENTRIES HTTP: '+entryResult.status+
-    '\nDAILY ENTRIES RESPONSE:\n'+entryResult.body.substring(0,1200)
-  );
 }
+
 
 function populate(){
  const old=$('employee').value,lo=$('lookup').value;
