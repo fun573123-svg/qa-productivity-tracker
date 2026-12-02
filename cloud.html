@@ -225,7 +225,7 @@ async function importOldData(){
   if(!x.name||!x.date){skipped++;continue}
   const payload={employee_name:x.name,entry_date:x.date,audits:Number(x.audits)||0,briefings:Number(x.briefings)||0,status:x.status||'Working',notes:x.notes||''};
   const found=data.find(z=>z.name===x.name&&z.date===x.date);
-  let q=found&&found.id!=null?await sb.from('daily_entries').update(payload).eq('id',found.id):await sb.from('daily_entries').insert(payload);
+  let q=await sb.from('daily_entries').upsert(payload,{onConflict:'employee_name,entry_date'});
   if(q.error){alert('Entry import stopped: '+q.error.message);return}
   if(found)updated++;else added++;
  }
