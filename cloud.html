@@ -98,7 +98,7 @@ $('date').value=iso(today);$('month').value=today.getFullYear()+'-'+String(today
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function canEdit(){return role==='admin'||role==='editor'}
 function canDelete(){return role==='admin'}
-function msg(s){$('accountStatus').textContent=s}
+function function msg(s){$('accountStatus').textContent=s;alert(s)}
 function setPermissions(){
   $('newNameWrap').classList.toggle('hidden',!canEdit());
   $('addname').classList.toggle('hidden',!canEdit());
