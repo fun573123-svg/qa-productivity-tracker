@@ -138,74 +138,56 @@ async function loadProfileAndData(){
 }
 
 async function refreshData(){
-  msg('Verifying Supabase authentication...');
+  msg('Testing direct Supabase API...');
 
   const {data: sessionData, error: sessionError} =
     await sb.auth.getSession();
 
-  if(sessionError){
-    alert('Session error: '+sessionError.message);
+  const session = sessionData?.session;
+
+  if(sessionError || !session){
+    alert('Session missing: '+(sessionError?.message||'No session'));
     return;
   }
 
-  const session = sessionData.session;
-  const issuer = SUPABASE_URL.replace(/\/$/,'')+'/auth/v1';
+  const headers = {
+    'apikey': SUPABASE_ANON_KEY,
+    'Authorization': 'Bearer '+session.access_token,
+    'Content-Type': 'application/json'
+  };
 
-  const {data:userData, error:userError} =
-    await sb.auth.getUser();
-
-  const [er,dr] = await Promise.all([
-    sb.from('employees').select('name').order('name'),
-    sb.from('daily_entries')
-      .select('id, employee_name, entry_date, audits, briefings, status, notes')
-      .order('entry_date',{ascending:false})
-  ]);
-
-  let claims = {};
+  let employeeResult = {};
+  let entryResult = {};
 
   try{
-    const part = session.access_token.split('.')[1];
-    claims = JSON.parse(atob(
-      part.replace(/-/g,'+').replace(/_/g,'/')
-      .padEnd(Math.ceil(part.length/4)*4,'=')
-    ));
-  }catch(e){}
+    const employeeResponse = await fetch(
+      SUPABASE_URL+'/rest/v1/employees?select=name&order=name',
+      {headers}
+    );
 
-  alert(
-    'AUTH VERIFICATION\n\n'+
-    'Session exists: '+!!session+'\n'+
-    'getUser success: '+!!userData.user+'\n'+
-    'Auth error: '+(userError?.message||'None')+'\n'+
-    'Token role: '+(claims.role||'Missing')+'\n'+
-    'Token issuer matches URL: '+(claims.iss===issuer)+'\n'+
-    'User ID matches: '+(userData.user?.id===claims.sub)+'\n\n'+
-    'EMPLOYEES: '+(er.data||[]).length+
-    '\nError: '+(er.error?.message||'None')+
-    '\n\nDAILY ENTRIES: '+(dr.data||[]).length+
-    '\nError: '+(dr.error?.message||'None')
-  );
+    employeeResult.status = employeeResponse.status;
+    employeeResult.body = await employeeResponse.text();
 
-  if(userError || er.error || dr.error){
-    msg('Authentication or data error. Check diagnostic.');
+    const entryResponse = await fetch(
+      SUPABASE_URL+'/rest/v1/daily_entries?select=id,employee_name,entry_date,audits,briefings,status,notes&order=entry_date.desc',
+      {headers}
+    );
+
+    entryResult.status = entryResponse.status;
+    entryResult.body = await entryResponse.text();
+
+  }catch(e){
+    alert('Network error: '+e.message);
     return;
   }
 
-  people=(er.data||[]).map(x=>x.name).filter(Boolean);
-
-  data=(dr.data||[]).map(x=>({
-    id:x.id,
-    date:x.entry_date,
-    name:x.employee_name,
-    status:x.status||'Working',
-    audits:Number(x.audits)||0,
-    briefings:Number(x.briefings)||0,
-    notes:x.notes||''
-  }));
-
-  render();
-
-  msg('Connected · '+(currentUser.email||'User')+
-      ' · Role: '+role+' · Shared cloud data');
+  alert(
+    'DIRECT API TEST\n\n'+
+    'EMPLOYEES HTTP: '+employeeResult.status+
+    '\nEMPLOYEES RESPONSE:\n'+employeeResult.body.substring(0,1200)+
+    '\n\nDAILY ENTRIES HTTP: '+entryResult.status+
+    '\nDAILY ENTRIES RESPONSE:\n'+entryResult.body.substring(0,1200)
+  );
 }
 
 function populate(){
