@@ -138,7 +138,7 @@ async function loadProfileAndData(){
 }
 
 async function refreshData(){
-  msg('Checking login session and cloud data...');
+  msg('Verifying Supabase authentication...');
 
   const {data: sessionData, error: sessionError} =
     await sb.auth.getSession();
@@ -149,20 +149,10 @@ async function refreshData(){
   }
 
   const session = sessionData.session;
-  let claims = {};
+  const issuer = SUPABASE_URL.replace(/\/$/,'')+'/auth/v1';
 
-  if(session?.access_token){
-    try{
-      const part = session.access_token.split('.')[1];
-      const decoded = atob(
-        part.replace(/-/g,'+').replace(/_/g,'/')
-        .padEnd(Math.ceil(part.length/4)*4,'=')
-      );
-      claims = JSON.parse(decoded);
-    }catch(e){
-      claims = {decode_error:String(e)};
-    }
-  }
+  const {data:userData, error:userError} =
+    await sb.auth.getUser();
 
   const [er,dr] = await Promise.all([
     sb.from('employees').select('name').order('name'),
@@ -171,24 +161,32 @@ async function refreshData(){
       .order('entry_date',{ascending:false})
   ]);
 
+  let claims = {};
+
+  try{
+    const part = session.access_token.split('.')[1];
+    claims = JSON.parse(atob(
+      part.replace(/-/g,'+').replace(/_/g,'/')
+      .padEnd(Math.ceil(part.length/4)*4,'=')
+    ));
+  }catch(e){}
+
   alert(
-    'LOGIN TOKEN CHECK\n\n' +
-    'Session exists: '+!!session+'\n' +
-    'Token role: '+(claims.role||'Missing')+'\n' +
-    'Token user ID: '+(claims.sub||'Missing')+'\n' +
-    'Token issuer: '+(claims.iss||'Missing')+'\n\n' +
-    'EMPLOYEES\n' +
-    'HTTP status: '+(er.status||'Unknown')+'\n' +
-    'Rows: '+(er.data||[]).length+'\n' +
-    'Error: '+(er.error?.message||'None')+'\n\n' +
-    'DAILY ENTRIES\n' +
-    'HTTP status: '+(dr.status||'Unknown')+'\n' +
-    'Rows: '+(dr.data||[]).length+'\n' +
-    'Error: '+(dr.error?.message||'None')
+    'AUTH VERIFICATION\n\n'+
+    'Session exists: '+!!session+'\n'+
+    'getUser success: '+!!userData.user+'\n'+
+    'Auth error: '+(userError?.message||'None')+'\n'+
+    'Token role: '+(claims.role||'Missing')+'\n'+
+    'Token issuer matches URL: '+(claims.iss===issuer)+'\n'+
+    'User ID matches: '+(userData.user?.id===claims.sub)+'\n\n'+
+    'EMPLOYEES: '+(er.data||[]).length+
+    '\nError: '+(er.error?.message||'None')+
+    '\n\nDAILY ENTRIES: '+(dr.data||[]).length+
+    '\nError: '+(dr.error?.message||'None')
   );
 
-  if(er.error || dr.error){
-    msg('Cloud data error. Check diagnostic.');
+  if(userError || er.error || dr.error){
+    msg('Authentication or data error. Check diagnostic.');
     return;
   }
 
@@ -205,6 +203,7 @@ async function refreshData(){
   }));
 
   render();
+
   msg('Connected · '+(currentUser.email||'User')+
       ' · Role: '+role+' · Shared cloud data');
 }
