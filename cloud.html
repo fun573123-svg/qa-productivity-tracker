@@ -286,5 +286,41 @@ $('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('addname').onclick=a
 $('clearBtn').onclick=()=>{$('audits').value=0;$('briefings').value=0;$('dayStatus').value='Working';$('notes').value=''};
 $('month').onchange=render;$('lookup').onchange=render;
 $('deleteAllBtn').onclick=async()=>{if(!canDelete()||!confirm('Delete ALL cloud daily entries? This cannot be undone.'))return;const {error}=await sb.from('daily_entries').delete().not('id','is',null);if(error){alert('Delete failed: '+error.message);return}await refreshData()};
+window.addEventListener('load', async () => {
+  if (!sb) initClient();
+
+  const recovery =
+    new URLSearchParams(location.hash.substring(1)).get('type') === 'recovery';
+
+  if (!recovery) return;
+
+  const { data, error } = await sb.auth.getSession();
+
+  if (error || !data.session) {
+    alert('Password reset session not found. Please request a new reset email.');
+    return;
+  }
+
+  const newPassword = prompt('Enter your new password (minimum 8 characters):');
+
+  if (!newPassword) return;
+
+  if (newPassword.length < 8) {
+    alert('Password must be at least 8 characters.');
+    return;
+  }
+
+  const { error: updateError } =
+    await sb.auth.updateUser({ password: newPassword });
+
+  if (updateError) {
+    alert('Password update failed: ' + updateError.message);
+    return;
+  }
+
+  history.replaceState(null, '', location.pathname);
+  alert('Password updated successfully!');
+  await logout();
+});
 </script>
 </body></html>
