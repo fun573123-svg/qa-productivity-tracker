@@ -138,6 +138,7 @@ async function loadProfileAndData(){
 }
 
 
+
 async function refreshData(){
   msg('Loading shared cloud data...');
 
@@ -147,7 +148,7 @@ async function refreshData(){
   const session = sessionData?.session;
 
   if(sessionError || !session){
-    msg('Login session missing. Please login again.');
+    alert('Login session missing. Please login again.');
     return;
   }
 
@@ -159,37 +160,18 @@ async function refreshData(){
   };
 
   try{
-    const [employeeResponse, entryResponse] = await Promise.all([
-      fetch(
-        base+'/rest/v1/employees?select=name&order=name',
-        {headers}
-      ),
-      fetch(
-        base+'/rest/v1/daily_entries?select=id,employee_name,entry_date,audits,briefings,status,notes&order=entry_date.desc',
-        {headers}
-      )
+    const [er, dr] = await Promise.all([
+      fetch(base+'/rest/v1/employees?select=name&order=name', {headers}),
+      fetch(base+'/rest/v1/daily_entries?select=id,employee_name,entry_date,audits,briefings,status,notes&order=entry_date.desc', {headers})
     ]);
 
-    if(!employeeResponse.ok){
-      throw new Error(
-        'Employees: '+employeeResponse.status+' '+
-        await employeeResponse.text()
-      );
-    }
+    if(!er.ok) throw new Error('Employees: '+await er.text());
+    if(!dr.ok) throw new Error('Entries: '+await dr.text());
 
-    if(!entryResponse.ok){
-      throw new Error(
-        'Daily entries: '+entryResponse.status+' '+
-        await entryResponse.text()
-      );
-    }
+    const employeeRows = await er.json();
+    const entryRows = await dr.json();
 
-    const employeeRows = await employeeResponse.json();
-    const entryRows = await entryResponse.json();
-
-    people = employeeRows
-      .map(x => x.name)
-      .filter(Boolean);
+    people = employeeRows.map(x => x.name).filter(Boolean);
 
     data = entryRows.map(x => ({
       id: x.id,
@@ -203,17 +185,12 @@ async function refreshData(){
 
     render();
 
-    msg(
-      'Connected · '+(currentUser.email || 'User')+
-      ' · Role: '+role+
-      ' · Employees: '+people.length+
-      ' · Entries: '+data.length
-    );
+    msg('Connected · Employees: '+people.length+
+         ' · Entries: '+data.length+' · Role: '+role);
 
   }catch(error){
+    alert('Cloud data error: '+error.message);
     console.error(error);
-    msg('Cloud data error: '+error.message);
-    alert('Cloud data error:\n'+error.message);
   }
 }
 
