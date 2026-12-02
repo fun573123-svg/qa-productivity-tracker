@@ -136,40 +136,65 @@ async function loadProfileAndData(){
  msg('Signed in: '+(p?.username||currentUser.email)+' · Role: '+role);
  await refreshData();
 }
+
 async function refreshData(){
-  msg('Loading shared cloud data...');
+  msg('Checking login session and cloud data...');
+
+  const {data: sessionData, error: sessionError} =
+    await sb.auth.getSession();
+
+  if(sessionError){
+    alert('Session error: '+sessionError.message);
+    return;
+  }
+
+  const session = sessionData.session;
+  let claims = {};
+
+  if(session?.access_token){
+    try{
+      const part = session.access_token.split('.')[1];
+      const decoded = atob(
+        part.replace(/-/g,'+').replace(/_/g,'/')
+        .padEnd(Math.ceil(part.length/4)*4,'=')
+      );
+      claims = JSON.parse(decoded);
+    }catch(e){
+      claims = {decode_error:String(e)};
+    }
+  }
 
   const [er,dr] = await Promise.all([
-    sb.from('employees')
-      .select('name')
-      .order('name'),
-
+    sb.from('employees').select('name').order('name'),
     sb.from('daily_entries')
       .select('id, employee_name, entry_date, audits, briefings, status, notes')
-      .order('entry_date', {ascending:false})
+      .order('entry_date',{ascending:false})
   ]);
 
-  if(er.error){
-    msg('Employees load error: '+er.error.message);
-    return;
-  }
-
-  if(dr.error){
-    msg('Daily entries load error: '+dr.error.message);
-    return;
-  }
-
   alert(
-    'Diagnostic Result:\n\n' +
-    'Employees returned = '+(er.data||[]).length +
-    '\nDaily entries returned = '+(dr.data||[]).length
+    'LOGIN TOKEN CHECK\n\n' +
+    'Session exists: '+!!session+'\n' +
+    'Token role: '+(claims.role||'Missing')+'\n' +
+    'Token user ID: '+(claims.sub||'Missing')+'\n' +
+    'Token issuer: '+(claims.iss||'Missing')+'\n\n' +
+    'EMPLOYEES\n' +
+    'HTTP status: '+(er.status||'Unknown')+'\n' +
+    'Rows: '+(er.data||[]).length+'\n' +
+    'Error: '+(er.error?.message||'None')+'\n\n' +
+    'DAILY ENTRIES\n' +
+    'HTTP status: '+(dr.status||'Unknown')+'\n' +
+    'Rows: '+(dr.data||[]).length+'\n' +
+    'Error: '+(dr.error?.message||'None')
   );
 
-  people = (er.data||[])
-    .map(x => x.name)
-    .filter(Boolean);
+  if(er.error || dr.error){
+    msg('Cloud data error. Check diagnostic.');
+    return;
+  }
 
-  data = (dr.data||[]).map(x => ({
+  people=(er.data||[]).map(x=>x.name).filter(Boolean);
+
+  data=(dr.data||[]).map(x=>({
     id:x.id,
     date:x.entry_date,
     name:x.employee_name,
@@ -180,14 +205,10 @@ async function refreshData(){
   }));
 
   render();
-
-  msg(
-    'Connected · '+
-    (currentUser.email||'User')+
-    ' · Role: '+role+
-    ' · Shared cloud data'
-  );
+  msg('Connected · '+(currentUser.email||'User')+
+      ' · Role: '+role+' · Shared cloud data');
 }
+
 function populate(){
  const old=$('employee').value,lo=$('lookup').value;
  $('employee').innerHTML=people.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
