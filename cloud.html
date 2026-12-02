@@ -341,14 +341,5 @@ async function startRecoveryListener() {
 window.addEventListener('DOMContentLoaded', startRecoveryListener);
 
 
-  if (updateError) {
-    alert('Password update failed: ' + updateError.message);
-    return;
-  }
-
-  history.replaceState(null, '', location.pathname);
-  alert('Password updated successfully!');
-  await logout();
-});
 </script>
 </body></html>
