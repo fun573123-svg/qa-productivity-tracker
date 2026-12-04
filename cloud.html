@@ -317,25 +317,38 @@ window.deleteEntry = async id => {
     return;
   }
 
-  if (!confirm('Delete this daily entry?')) return;
+  const entry = data.find(x => String(x.id) === String(id));
+  if (!entry) {
+    alert('Entry not found in current list. Please refresh.');
+    return;
+  }
 
-  const { data: result, error } = await sb.rpc(
-    'admin_delete_daily_entry',
-    { p_id: String(id) }
-  );
+  if (!confirm(`Delete ${entry.name} · ${entry.date}? This cannot be undone.`)) return;
+
+  const { data: removedRows, error } = await sb
+    .from('daily_entries')
+    .delete()
+    .eq('id', String(id))
+    .select('id');
 
   if (error) {
     alert('Delete failed: ' + error.message);
     return;
   }
 
-  if (!result || result.length === 0) {
-    alert('Entry not found. No data was deleted.');
+  if (!removedRows || removedRows.length !== 1) {
+    alert('No row was deleted. Check Admin delete permission.');
     return;
   }
 
   await refreshData();
-  alert('Entry deleted successfully.');
+
+  if (data.some(x => String(x.id) === String(id))) {
+    alert('Delete could not be verified. Entry is still in cloud.');
+    return;
+  }
+
+  alert('Deleted and verified: ' + entry.name + ' · ' + entry.date);
 };
 async function importOldData(){
  if(!canEdit()){alert('Only Admin or Editor can import.');return}
