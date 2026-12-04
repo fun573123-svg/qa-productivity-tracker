@@ -1,61 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QA Productivity Dashboard</title>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0b1220">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<style>
-:root{--bg:#0b1220;--panel:#121c2e;--panel2:#17243a;--text:#e8eef8;--muted:#9fb0c8;--line:#263750;--accent:#4f8cff;--green:#2dd4a0;--amber:#f5b942;--red:#ff6b6b}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:linear-gradient(140deg,#0b1220,#101b2d);color:var(--text);padding:22px}main{max-width:1200px;margin:auto}.header{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.header h1{margin:0;font-size:26px}.header p{margin:6px 0;color:var(--muted)}.pill{border:1px solid var(--line);padding:8px 12px;border-radius:999px;color:var(--green);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.panel,.stat{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:17px}.stat small{color:var(--muted)}.stat strong{font-size:28px;display:block;margin:9px 0}.stat .sub{font-size:13px;color:var(--muted)}.layout{display:grid;grid-template-columns:1.05fr 1.5fr;gap:14px;margin-top:14px}.panel h2{font-size:18px;margin:0 0 14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0b1423;color:var(--text)}button{border:0;border-radius:10px;background:var(--accent);color:white;padding:11px 15px;font-weight:700;cursor:pointer}button.secondary{background:#25354e}button.danger{background:#813a48}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px}.toolbar>div{min-width:150px;flex:1}.metricline{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin:12px 0 5px}.bar{height:9px;background:#26364d;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:var(--green);border-radius:99px;width:0}.bar.brief span{background:var(--accent)}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}.tablewrap{overflow:auto}.badge{padding:4px 8px;border-radius:8px;background:#24344b;color:var(--text);font-size:12px}.note{font-size:12px;color:var(--muted);line-height:1.5}.red{color:var(--red)}.amber{color:var(--amber)}.green{color:var(--green)}.foot{margin:18px 0;color:var(--muted);font-size:12px;text-align:center}@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:500px){body{padding:12px}.grid{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.header h1{font-size:22px}.stat strong{font-size:23px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QA Productivity Dashboard</title>
+  <meta http-equiv="refresh" content="0;url=./cloud.html">
+  <script>
+    window.location.replace("./cloud.html");
+  </script>
 </head>
 <body>
-<main>
-<div class="header"><div><h1>QA Productivity Dashboard</h1><p>Daily entries · Month-to-date tracking · Employee lookup</p></div><div class="pill">Daily targets: 35 audits · 3 briefings</div></div>
-<div class="toolbar"><div><label>Report month</label><input type="month" id="month"></div><div><label>Employee lookup</label><select id="lookup"><option value="">All employees</option></select></div><div><label>Team member name (add as needed)</label><input id="newname" placeholder="Enter employee name"></div><button class="secondary" id="addname">Add employee</button></div>
-<div class="grid"><div class="stat"><small>Audits · MTD actual</small><strong id="audActual">0</strong><div class="sub" id="audTargetText">Target 0</div></div><div class="stat"><small>Briefings · MTD actual</small><strong id="briefActual">0</strong><div class="sub" id="briefTargetText">Target 0</div></div><div class="stat"><small>Audit deficit</small><strong id="audDef" class="amber">0</strong><div class="sub">Against MTD target</div></div><div class="stat"><small>Briefing deficit</small><strong id="briefDef" class="amber">0</strong><div class="sub">Against MTD target</div></div></div>
-<div class="layout">
-<section class="panel"><h2>Enter daily productivity</h2><div class="formgrid"><div><label>Date</label><input type="date" id="date"></div><div><label>Employee</label><select id="employee"></select></div><div><label>Audits completed</label><input type="number" min="0" id="audits" value="0"></div><div><label>Briefings completed</label><input type="number" min="0" id="briefings" value="0"></div><div class="full"><label>Day status</label><select id="dayStatus"><option value="Working">Working day</option><option value="Week Off">Week Off</option><option value="CL">CL (Casual Leave)</option></select></div><div class="full"><label>Notes (optional)</label><input id="notes" placeholder="Optional notes"></div></div><div class="actions"><button id="save">Save daily entry</button><button class="secondary" id="clear">Clear fields</button></div><p class="note">Saving the same employee/date again updates that day's entry. Week Off and CL days are excluded from targets. Current day target is excluded from deficit until the day ends.</p></section>
-<section class="panel"><h2>Selected employee · MTD</h2><div class="metricline"><span>Audits</span><span id="auditProgressText">0 / 0</span></div><div class="bar"><span id="auditBar"></span></div><div class="metricline"><span>Briefings</span><span id="briefProgressText">0 / 0</span></div><div class="bar brief"><span id="briefBar"></span></div><div class="tablewrap" style="margin-top:15px"><table><thead><tr><th>Employee</th><th>Audits</th><th>Briefings</th><th>Audit deficit</th><th>Brief deficit</th></tr></thead><tbody id="summary"></tbody></table></div></section>
-</div>
-<section class="panel" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Daily entries</h2><div class="actions" style="margin:0"><button class="secondary" id="export">Export CSV</button><button class="danger" id="reset">Delete all data</button></div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Employee</th><th>Audits</th><th>Briefings</th><th>Status</th><th>Notes</th><th></th></tr></thead><tbody id="entries"></tbody></table></div></section>
-<div class="foot">Stored in this browser on this device. Export CSV regularly for backup or sharing.</div>
-</main>
-<script>
-const AUD=35,BR=3;
-let people=JSON.parse(localStorage.getItem('qa_people')||'[]');
-let data=JSON.parse(localStorage.getItem('qa_entries')||'[]');
-const $=id=>document.getElementById(id);
-const today=new Date();
-const iso=d=>{let x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-$('date').value=iso(today);
-$('month').value=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
-
-function save(){localStorage.setItem('qa_people',JSON.stringify(people));localStorage.setItem('qa_entries',JSON.stringify(data))}
-function ensure(name){if(name&&!people.includes(name)){people.push(name);people.sort((a,b)=>a.localeCompare(b));save()}}
-function populate(){let old=$('employee').value,lo=$('lookup').value;$('employee').innerHTML=people.map(p=>`<option>${esc(p)}</option>`).join('');$('lookup').innerHTML='<option value="">All employees</option>'+people.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');if(people.includes(old))$('employee').value=old;if(people.includes(lo))$('lookup').value=lo}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function workdays(month,completedOnly=false){let [y,m]=month.split('-').map(Number),n=0;let last=todayForMonth(y,m);let now=new Date();if(completedOnly&&y===now.getFullYear()&&m===now.getMonth()+1)last=Math.max(0,now.getDate()-1);for(let d=1;d<=last;d++){let w=new Date(y,m-1,d).getDay();if(w!==0&&w!==6)n++}return n}
-function todayForMonth(y,m){let now=new Date();if(y===now.getFullYear()&&m===now.getMonth()+1)return now.getDate();return new Date(y,m,0).getDate()}
-function filtered(){let mo=$('month').value,person=$('lookup').value;return data.filter(x=>x.date.startsWith(mo)&&(person===''||x.name===person))}
-function totals(rows){return rows.reduce((a,x)=>{if(x.status==='Week Off'||x.status==='CL')return a;a.a+=Number(x.audits)||0;a.b+=Number(x.briefings)||0;return a},{a:0,b:0})}
-function eligibleDays(name,month,completedOnly=false){let base=workdays(month,completedOnly);let [y,m]=month.split('-').map(Number),last=todayForMonth(y,m),now=new Date();if(completedOnly&&y===now.getFullYear()&&m===now.getMonth()+1)last=Math.max(0,now.getDate()-1);let off=data.filter(x=>x.name===name&&x.date.startsWith(month)&&(x.status==='Week Off'||x.status==='CL')&&Number(x.date.slice(8,10))<=last).length;return Math.max(0,base-off)}
-function render(){populate();let rows=filtered(),t=totals(rows),peopleShown=people.filter(p=>!$('lookup').value||p===$('lookup').value);let totalTargetDays=peopleShown.reduce((sum,p)=>sum+eligibleDays(p,$('month').value),0),completedTargetDays=peopleShown.reduce((sum,p)=>sum+eligibleDays(p,$('month').value,true),0),targetA=totalTargetDays*AUD,targetB=totalTargetDays*BR,completedTargetA=completedTargetDays*AUD,completedTargetB=completedTargetDays*BR;let completedRows=rows.filter(x=>x.status!=='Week Off'&&x.status!=='CL'&&x.date!==iso(today));let ct=totals(completedRows);let da=Math.max(0,completedTargetA-ct.a),db=Math.max(0,completedTargetB-ct.b);$('audActual').textContent=t.a;$('briefActual').textContent=t.b;$('audTargetText').textContent=`Target ${targetA} · ${totalTargetDays} eligible days`;$('briefTargetText').textContent=`Target ${targetB} · ${totalTargetDays} eligible days`;$('audDef').textContent=da;$('briefDef').textContent=db;$('audDef').parentElement.querySelector('.sub').textContent='Against completed-day target';$('briefDef').parentElement.querySelector('.sub').textContent='Against completed-day target';$('auditProgressText').textContent=`${t.a} / ${targetA}`;$('briefProgressText').textContent=`${t.b} / ${targetB}`;$('auditBar').style.width=targetA?Math.min(100,t.a/targetA*100)+'%':'0%';$('briefBar').style.width=targetB?Math.min(100,t.b/targetB*100)+'%':'0%';
-let by={};people.forEach(p=>by[p]={a:0,b:0});rows.forEach(x=>{if(x.status==='Week Off'||x.status==='CL')return;if(!by[x.name])by[x.name]={a:0,b:0};by[x.name].a+=Number(x.audits)||0;by[x.name].b+=Number(x.briefings)||0});
-$('summary').innerHTML=peopleShown.map(p=>{let z=by[p]||{a:0,b:0},ta=eligibleDays(p,$('month').value,true)*AUD,tb=eligibleDays(p,$('month').value,true)*BR,cz=totals(rows.filter(x=>x.name===p&&x.date!==iso(today)&&x.status!=='Week Off'&&x.status!=='CL'));return `<tr><td>${esc(p)}</td><td>${z.a}</td><td>${z.b}</td><td class="${Math.max(0,ta-cz.a)?'amber':'green'}">${Math.max(0,ta-cz.a)}</td><td class="${Math.max(0,tb-cz.b)?'amber':'green'}">${Math.max(0,tb-cz.b)}</td></tr>`}).join('')||'<tr><td colspan="5">Add employees to begin.</td></tr>';
-let all=data.slice().sort((x,y)=>y.date.localeCompare(x.date)||x.name.localeCompare(y.name));$('entries').innerHTML=all.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${x.status==='Week Off'||x.status==='CL'?'-':x.audits}</td><td>${x.status==='Week Off'||x.status==='CL'?'-':x.briefings}</td><td>${esc(x.status||'Working')}</td><td>${esc(x.notes)}</td><td><button class="danger" style="padding:6px 9px" onclick="removeEntry('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7">No entries saved yet.</td></tr>'}
-window.removeEntry=id=>{data=data.filter(x=>x.id!==id);save();render()};
-$('addname').onclick=()=>{let n=$('newname').value.trim();if(!n)return;ensure(n);$('newname').value='';render();$('employee').value=n};
-$('save').onclick=()=>{let n=$('employee').value,d=$('date').value;if(!n){alert('Add/select an employee first.');return}if(!d){alert('Choose a date.');return}let id=n+'|'+d,existing=data.find(x=>x.id===id);let status=$('dayStatus').value;let item={id,date:d,name:n,status,audits:status==='Working'?Math.max(0,Number($('audits').value)||0):0,briefings:status==='Working'?Math.max(0,Number($('briefings').value)||0):0,notes:$('notes').value.trim()};if(existing)data=data.map(x=>x.id===id?item:x);else data.push(item);save();render();alert('Daily productivity saved.')};
-$('clear').onclick=()=>{$('audits').value=0;$('briefings').value=0;$('dayStatus').value='Working';$('notes').value=''};
-$('month').onchange=render;$('lookup').onchange=render;
-$('export').onclick=()=>{let csv='Date,Employee,Status,Audits,Briefings,Notes\n'+data.map(x=>[x.date,x.name,x.status||'Working',x.audits,x.briefings,x.notes].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='qa_productivity.csv';a.click();URL.revokeObjectURL(url)};
-$('reset').onclick=()=>{if(confirm('Delete ALL saved entries and employee names from this browser?')){data=[];people=[];save();render()}};
-render();
-
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
-</script>
+  Opening QA Productivity Dashboard...
+  <a href="./cloud.html">Click here</a>
 </body>
 </html>
