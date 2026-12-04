@@ -254,21 +254,25 @@ async function saveEntry(){
  await refreshData();alert('Daily productivity saved to cloud.');
 }
 window.deleteEntry = async id => {
-  if (!canDelete() || !confirm('Delete this daily entry?')) return;
+  if (!canDelete()) {
+    alert('Only Admin can delete entries.');
+    return;
+  }
 
-  const { data: deletedRows, error } = await sb
-    .from('daily_entries')
-    .delete()
-    .eq('id', id)
-    .select('id');
+  if (!confirm('Delete this daily entry?')) return;
+
+  const { data: result, error } = await sb.rpc(
+    'admin_delete_daily_entry',
+    { p_id: String(id) }
+  );
 
   if (error) {
     alert('Delete failed: ' + error.message);
     return;
   }
 
-  if (!deletedRows || deletedRows.length === 0) {
-    alert('No row deleted. Check entry ID or DELETE policy.');
+  if (!result || result.length === 0) {
+    alert('Entry not found. No data was deleted.');
     return;
   }
 
