@@ -269,16 +269,35 @@ async function addEmployee(){
  $('newname').value='';await refreshData();$('employee').value=n;
 }
 async function saveEntry(){
- if(!canEdit())return;let name=$('employee').value,date=$('date').value;
- if(!name){alert('Add/select an employee first.');return}if(!date){alert('Choose a date.');return}
+ if(!canEdit())return;
+
+ let name=$('employee').value;
+ let date=$('date').value;
+
+ if(!name){alert('Add/select an employee first.');return}
+ if(!date){alert('Choose a date.');return}
+
  const status=$('dayStatus').value;
- const payload={employee_name:name,entry_date:date,audits:status==='Working'?Math.max(0,Number($('audits').value)||0):0,briefings:status==='Working'?Math.max(0,Number($('briefings').value)||0):0,status,notes:$('notes').value.trim()};
- const existing=data.find(x=>x.name===name&&x.date===date);
- let result;
- if(existing&&existing.id!==undefined&&existing.id!==null) result=await sb.from('daily_entries').update(payload).eq('id',existing.id);
- else result=await sb.from('daily_entries').insert(payload);
- if(result.error){alert('Save failed: '+result.error.message);return}
- await refreshData();alert('Daily productivity saved to cloud.');
+
+ const payload={
+  employee_name:name,
+  entry_date:date,
+  audits:status==='Working'?Math.max(0,Number($('audits').value)||0):0,
+  briefings:status==='Working'?Math.max(0,Number($('briefings').value)||0):0,
+  status,
+  notes:$('notes').value.trim()
+ };
+
+ const {error}=await sb.from('daily_entries')
+  .upsert(payload,{onConflict:'employee_name,entry_date'});
+
+ if(error){
+  alert('Save failed: '+error.message);
+  return;
+ }
+
+ await refreshData();
+ alert('Daily productivity saved to cloud.');
 }
 window.deleteEntry = async id => {
   if (!canDelete()) {
