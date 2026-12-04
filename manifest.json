@@ -3,7 +3,7 @@
   "name": "QA Productivity Dashboard",
   "short_name": "QA Tracker",
   "description": "Daily QA audits and briefing productivity tracker",
-  "start_url": "./index.html",
+  "start_url": "./cloud.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
