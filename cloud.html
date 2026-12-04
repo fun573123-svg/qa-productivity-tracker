@@ -336,10 +336,19 @@ window.deleteEntry = async id => {
     return;
   }
 
-  if (!removedRows || removedRows.length !== 1) {
-    alert('No row was deleted. Check Admin delete permission.');
+ if (!removedRows || removedRows.length !== 1) {
+    const { data: userResult, error: userError } = await sb.auth.getUser();
+    const { data: roleResult, error: roleError } = await sb.rpc('current_user_role');
+    alert(
+      'Delete returned 0 rows.\n' +
+      'Signed-in user: ' + (userResult?.user?.id || 'unavailable') + '\n' +
+      'Database role: ' + (roleResult || 'NULL') + '\n' +
+      'User check: ' + (userError?.message || 'OK') + '\n' +
+      'Role check: ' + (roleError?.message || 'OK') + '\n' +
+      'Entry ID: ' + id
+    );
     return;
-  }
+ }
 
   await refreshData();
 
