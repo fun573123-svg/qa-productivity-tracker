@@ -308,7 +308,7 @@ async function saveEntry(){
   return;
  }
 
- await refreshData();
+ await refreshData();loadSelectedEntry();
  alert('Daily productivity saved to cloud.');
 }
 window.deleteEntry = async id => {
