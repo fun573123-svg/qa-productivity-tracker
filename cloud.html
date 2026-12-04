@@ -207,20 +207,47 @@ function workdays(month,completedOnly=false){
  if(completedOnly&&y===today.getFullYear()&&m===today.getMonth()+1)last=Math.max(0,today.getDate()-1);
  let n=0;for(let d=1;d<=last;d++){let w=new Date(y,m-1,d).getDay();if(w!==0&&w!==6)n++}return n;
 }
+function normalizedStatus(status){
+ return String(status??'').trim().toLowerCase();
+}
+
+function isExcludedStatus(status){
+ let s=normalizedStatus(status);
+ return s==='week off'||s==='cl';
+}
+
 function eligibleDays(name,month,completedOnly=false){
  let base=workdays(month,completedOnly);
- let last=completedOnly&&month===iso(today).slice(0,7)?Math.max(0,today.getDate()-1):workdaysLast(month);
- let off=data.filter(x=>x.name===name&&x.date.startsWith(month)&&(x.status==='Week Off'||x.status==='CL')&&Number(x.date.slice(8,10))<=last).length;
- return Math.max(0,base-off);
+ let last=completedOnly&&month===iso(today).slice(0,7)
+   ?Math.max(0,today.getDate()-1)
+   :workdaysLast(month);
+
+ let offDates=new Set(
+   data.filter(x=>
+     String(x.name??'').trim().toLowerCase()===String(name??'').trim().toLowerCase() &&
+     String(x.date??'').startsWith(month) &&
+     isExcludedStatus(x.status) &&
+     Number(String(x.date).slice(8,10))<=last
+   ).map(x=>x.date)
+ );
+
+ return Math.max(0,base-offDates.size);
 }
 function workdaysLast(month){let [y,m]=month.split('-').map(Number);return (y===today.getFullYear()&&m===today.getMonth()+1)?today.getDate():new Date(y,m,0).getDate()}
 function filtered(){let mo=$('month').value,person=$('lookup').value;return data.filter(x=>x.date.startsWith(mo)&&(person===''||x.name===person))}
-function totals(rows){return rows.reduce((a,x)=>{if(x.status==='Week Off'||x.status==='CL')return a;a.a+=Number(x.audits)||0;a.b+=Number(x.briefings)||0;return a},{a:0,b:0})}
+function totals(rows){
+ return rows.reduce((a,x)=>{
+  if(isExcludedStatus(x.status))return a;
+  a.a+=Number(x.audits)||0;
+  a.b+=Number(x.briefings)||0;
+  return a;
+ },{a:0,b:0});
+}
 function render(){
  populate();let rows=filtered(),t=totals(rows),shown=people.filter(p=>!$('lookup').value||p===$('lookup').value);
  let totalDays=shown.reduce((s,p)=>s+eligibleDays(p,$('month').value),0),doneDays=shown.reduce((s,p)=>s+eligibleDays(p,$('month').value,true),0);
  let ta=totalDays*AUD,tb=totalDays*BR,cta=doneDays*AUD,ctb=doneDays*BR;
- let completed=totals(rows.filter(x=>x.status!=='Week Off'&&x.status!=='CL'&&x.date!==iso(today)));
+ let completed=totals(rows.filter(x=>!isExcludedStatus(x.status)&&x.date!==iso(today)));
  let da=Math.max(0,cta-completed.a),db=Math.max(0,ctb-completed.b);
  $('audActual').textContent=t.a;$('briefActual').textContent=t.b;
  $('audTargetText').textContent=`Target ${ta} · ${totalDays} eligible days`;
@@ -229,7 +256,7 @@ function render(){
  $('auditProgressText').textContent=`${t.a} / ${ta}`;$('briefProgressText').textContent=`${t.b} / ${tb}`;
  $('auditBar').style.width=ta?Math.min(100,t.a/ta*100)+'%':'0%';$('briefBar').style.width=tb?Math.min(100,t.b/tb*100)+'%':'0%';
  let by={};people.forEach(p=>by[p]={a:0,b:0});
- rows.forEach(x=>{if(x.status==='Week Off'||x.status==='CL')return;if(!by[x.name])by[x.name]={a:0,b:0};by[x.name].a+=x.audits;by[x.name].b+=x.briefings});
+ rows.forEach(x=>{if(isExcludedStatus(x.status))return;if(!by[x.name])by[x.name]={a:0,b:0};by[x.name].a+=Number(x.audits)||0;by[x.name].b+=Number(x.briefings)||0});
  $('summary').innerHTML=shown.map(p=>{let z=by[p]||{a:0,b:0},aTarget=eligibleDays(p,$('month').value,true)*AUD,bTarget=eligibleDays(p,$('month').value,true)*BR,done=totals(rows.filter(x=>x.name===p&&x.date!==iso(today)&&x.status!=='Week Off'&&x.status!=='CL'));return `<tr><td>${esc(p)}</td><td>${z.a}</td><td>${z.b}</td><td>${Math.max(0,aTarget-done.a)}</td><td>${Math.max(0,bTarget-done.b)}</td></tr>`}).join('')||'<tr><td colspan="5">No employees added yet.</td></tr>';
  let all=data.slice().sort((a,b)=>b.date.localeCompare(a.date)||a.name.localeCompare(b.name));
  $('entries').innerHTML=all.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${x.status==='Week Off'||x.status==='CL'?'-':x.audits}</td><td>${x.status==='Week Off'||x.status==='CL'?'-':x.briefings}</td><td>${esc(x.status)}</td><td>${esc(x.notes)}</td><td>${canDelete()?`<button class="danger" style="padding:5px 8px" onclick="deleteEntry('${esc(x.id)}')">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">No entries saved yet.</td></tr>';
