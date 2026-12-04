@@ -405,7 +405,11 @@ function exportCSV(){
 async function logout(){if(sb)await sb.auth.signOut();currentUser=null;role='viewer';$('app').classList.add('hidden');$('loginPanel').classList.remove('hidden')}
 $('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('addname').onclick=addEmployee;$('saveBtn').onclick=saveEntry;$('refresh').onclick=refreshData;$('importBtn').onclick=importOldData;$('exportBtn').onclick=exportCSV;
 $('clearBtn').onclick=()=>{$('audits').value=0;$('briefings').value=0;$('dayStatus').value='Working';$('notes').value=''};
+
 $('month').onchange=render;$('lookup').onchange=render;
+$('employee').onchange=loadSelectedEntry;
+$('date').onchange=loadSelectedEntry;
+
 $('deleteAllBtn').onclick=async()=>{if(!canDelete()||!confirm('Delete ALL cloud daily entries? This cannot be undone.'))return;const {error}=await sb.from('daily_entries').delete().not('id','is',null);if(error){alert('Delete failed: '+error.message);return}await refreshData()};
 
 
