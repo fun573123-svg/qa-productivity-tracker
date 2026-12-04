@@ -308,21 +308,65 @@ window.deleteEntry = async id => {
 };
 async function importOldData(){
  if(!canEdit()){alert('Only Admin or Editor can import.');return}
- let oldPeople=[];let oldData=[];
- try{oldPeople=JSON.parse(localStorage.getItem('qa_people')||'[]');oldData=JSON.parse(localStorage.getItem('qa_entries')||'[]')}catch(e){alert('Could not read old local data.');return}
- if(!oldPeople.length&&!oldData.length){alert('No old app data found in this browser storage. Open the old app on this same website/device first.');return}
- if(!confirm(`Import ${oldPeople.length} employee names and ${oldData.length} daily entries? Existing cloud records will not be deleted.`))return;
+ let oldPeople=[],oldData=[];
+ try{
+  oldPeople=JSON.parse(localStorage.getItem('qa_people')||'[]');
+  oldData=JSON.parse(localStorage.getItem('qa_entries')||'[]');
+ }catch(e){alert('Could not read old local data.');return}
+
+ if(!oldPeople.length&&!oldData.length){
+  alert('No old app data found in this browser storage.');
+  return;
+ }
+
+ if(!confirm(`Import ${oldPeople.length} employee names and ${oldData.length} daily entries?`))return;
+
  let added=0,updated=0,skipped=0;
- for(const name of oldPeople){if(!name)continue;if(!people.includes(name)){const {error}=await sb.from('employees').insert({name});if(error&&!String(error.message).toLowerCase().includes('duplicate')){alert('Employee import stopped: '+error.message);return}added++}}
+
+ for(const name of oldPeople){
+  if(!name)continue;
+  if(!people.includes(name)){
+   const {error}=await sb.from('employees').insert({name});
+   if(error&&!String(error.message).toLowerCase().includes('duplicate')){
+    alert('Employee import stopped: '+error.message);return;
+   }
+  }
+ }
+
  await refreshData();
+
  for(const x of oldData){
   if(!x.name||!x.date){skipped++;continue}
-  const payload={employee_name:x.name,entry_date:x.date,audits:Number(x.audits)||0,briefings:Number(x.briefings)||0,status:x.status||'Working',notes:x.notes||''};
+
+  let status=x.status||'Working';
+
+  if(
+   String(x.name).trim().toLowerCase()==='anjana b rose' &&
+   ['2026-12-01','2026-12-02','2026-12-03'].includes(x.date) &&
+   String(status).trim().toLowerCase()==='leave'
+  ){
+   status='CL';
+  }
+
+  const payload={
+   employee_name:x.name,
+   entry_date:x.date,
+   audits:Number(x.audits)||0,
+   briefings:Number(x.briefings)||0,
+   status,
+   notes:x.notes||''
+  };
+
   const found=data.find(z=>z.name===x.name&&z.date===x.date);
-  let q=await sb.from('daily_entries').upsert(payload,{onConflict:'employee_name,entry_date'});
+  const q=await sb.from('daily_entries').upsert(payload,{onConflict:'employee_name,entry_date'});
+
   if(q.error){alert('Entry import stopped: '+q.error.message);return}
   if(found)updated++;else added++;
  }
+
+ await refreshData();
+ alert(`Import completed. Processed: ${added+updated}, updated: ${updated}, skipped: ${skipped}.`);
+}
  await refreshData();alert(`Import completed. Added/processed: ${added+updated}, updated: ${updated}, skipped: ${skipped}. Old local data was not deleted.`);
 }
 function exportCSV(){
