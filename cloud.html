@@ -35,7 +35,10 @@ button.secondary{background:#25354e}button.danger{background:#813a48}button:disa
 <div><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Your Supabase login email"></div>
 <div><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
 </div>
-<div class="actions"><button id="loginBtn">Login</button></div>
+<div class="actions">
+<button id="loginBtn">Login</button>
+<button class="secondary" id="forgotBtn" type="button">Forgot password?</button>
+</div>
 <p class="note">Use the email and password created under Supabase Authentication. Username login is not configured yet.</p>
 </section>
 
@@ -116,6 +119,35 @@ async function initClient(){
  if(SUPABASE_URL.includes('PASTE_')||SUPABASE_ANON_KEY.includes('PASTE_')){alert('First add your Supabase Project URL and Publishable key at the top of this file.');return false}
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  return true;
+}
+async function sendPasswordReset(){
+  if(!sb && !(await initClient())) return;
+
+  const email=$('email').value.trim();
+
+  if(!email){
+    alert('Enter Shereena login email first.');
+    return;
+  }
+
+  const redirectTo='https://fun573123-svg.github.io/qa-productivity-tracker/reset.html';
+
+  $('forgotBtn').disabled=true;
+
+  try {
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
+
+    if(error){
+      alert('Password reset failed: '+error.message);
+      return;
+    }
+
+    alert('Password reset email requested. Check the mailbox.');
+  } catch(e) {
+    alert('Error: '+e.message);
+  } finally {
+    $('forgotBtn').disabled=false;
+  }
 }
 async function login(){
  if(!sb && !(await initClient()))return;
@@ -433,7 +465,7 @@ function exportCSV(){
  let blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='qa_productivity_cloud.csv';a.click();URL.revokeObjectURL(url);
 }
 async function logout(){if(sb)await sb.auth.signOut();currentUser=null;role='viewer';$('app').classList.add('hidden');$('loginPanel').classList.remove('hidden')}
-$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('addname').onclick=addEmployee;$('saveBtn').onclick=saveEntry;$('refresh').onclick=refreshData;$('importBtn').onclick=importOldData;$('exportBtn').onclick=exportCSV;
+('forgotBtn').onclick=sendPasswordReset;$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('addname').onclick=addEmployee;$('saveBtn').onclick=saveEntry;$('refresh').onclick=refreshData;$('importBtn').onclick=importOldData;$('exportBtn').onclick=exportCSV;
 $('clearBtn').onclick=()=>{$('audits').value=0;$('briefings').value=0;$('dayStatus').value='Working';$('notes').value=''};
 
 $('month').onchange=render;$('lookup').onchange=render;
