@@ -1,4 +1,5 @@
-const CACHE = 'qa-tracker-v6';
+
+const CACHE = 'qa-tracker-v7';
 
 const ASSETS = [
   './',
@@ -21,7 +22,9 @@ self.addEventListener('activate', event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key.startsWith('qa-tracker-') && key !== CACHE)
+          .filter(key =>
+            key.startsWith('qa-tracker-') && key !== CACHE
+          )
           .map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -29,15 +32,23 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
+  const request = event.request;
 
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  // Supabase and all other external requests must go directly to network.
+  if (url.origin !== self.location.origin) return;
+
+  // HTML pages: network first.
   if (
-    event.request.mode === 'navigate' ||
-    event.request.destination === 'document'
+    request.mode === 'navigate' ||
+    request.destination === 'document'
   ) {
     event.respondWith(
-      fetch(event.request).catch(() =>
-        caches.match(event.request).then(cached =>
+      fetch(request).catch(() =>
+        caches.match(request).then(cached =>
           cached || caches.match('./index.html')
         )
       )
@@ -45,15 +56,16 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Same-origin static assets only.
   event.respondWith(
-    caches.match(event.request).then(cached => {
+    caches.match(request).then(cached => {
       if (cached) return cached;
 
-      return fetch(event.request).then(response => {
+      return fetch(request).then(response => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE).then(cache =>
-            cache.put(event.request, copy)
+            cache.put(request, copy)
           );
         }
         return response;
