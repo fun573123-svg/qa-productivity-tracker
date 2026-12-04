@@ -63,11 +63,11 @@ button.secondary{background:#25354e}button.danger{background:#813a48}button:disa
 <div><label>Employee</label><select id="employee"></select></div>
 <div><label>Audits completed</label><input type="number" min="0" id="audits" value="0"></div>
 <div><label>Briefings completed</label><input type="number" min="0" id="briefings" value="0"></div>
-<div class="full"><label>Day status</label><select id="dayStatus"><option>Working</option><option>Week Off</option><option>CL</option></select></div>
+<div class="full"><label>Day status</label><select id="dayStatus"><option>Working</option><option>Leave</option><option>Week Off</option><option>CL</option></select></div>
 <div class="full"><label>Notes (optional)</label><input id="notes" placeholder="Optional notes"></div>
 </div>
 <div class="actions"><button id="saveBtn">Save daily entry</button><button class="secondary" id="clearBtn">Clear fields</button></div>
-<p class="note">Saving the same employee/date again updates that day's entry. Week Off and CL are excluded from targets.</p>
+<p class="note">Leave counts toward productivity deficit. Week Off and CL are excluded from targets. Current day's deficit is calculated only after the day ends.</p>
 </section>
 <section class="panel">
 <h2>Selected employee · MTD</h2>
