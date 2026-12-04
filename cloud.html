@@ -465,7 +465,7 @@ function exportCSV(){
  let blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='qa_productivity_cloud.csv';a.click();URL.revokeObjectURL(url);
 }
 async function logout(){if(sb)await sb.auth.signOut();currentUser=null;role='viewer';$('app').classList.add('hidden');$('loginPanel').classList.remove('hidden')}
-('forgotBtn').onclick=sendPasswordReset;$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('addname').onclick=addEmployee;$('saveBtn').onclick=saveEntry;$('refresh').onclick=refreshData;$('importBtn').onclick=importOldData;$('exportBtn').onclick=exportCSV;
+$('forgotBtn').onclick=sendPasswordReset;$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('addname').onclick=addEmployee;$('saveBtn').onclick=saveEntry;$('refresh').onclick=refreshData;$('importBtn').onclick=importOldData;$('exportBtn').onclick=exportCSV;
 $('clearBtn').onclick=()=>{$('audits').value=0;$('briefings').value=0;$('dayStatus').value='Working';$('notes').value=''};
 
 $('month').onchange=render;$('lookup').onchange=render;
