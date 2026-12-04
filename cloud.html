@@ -364,11 +364,7 @@ async function importOldData(){
   if(found)updated++;else added++;
  }
 
- await refreshData();
- alert(`Import completed. Processed: ${added+updated}, updated: ${updated}, skipped: ${skipped}.`);
-}
- await refreshData();alert(`Import completed. Added/processed: ${added+updated}, updated: ${updated}, skipped: ${skipped}. Old local data was not deleted.`);
-}
+
 function exportCSV(){
  let csv='Date,Employee,Status,Audits,Briefings,Notes\n'+data.map(x=>[x.date,x.name,x.status,x.audits,x.briefings,x.notes].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
  let blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='qa_productivity_cloud.csv';a.click();URL.revokeObjectURL(url);
