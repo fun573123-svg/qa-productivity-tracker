@@ -318,6 +318,55 @@ window.deleteEntry = async id => {
   }
 
   const entry = data.find(x => String(x.id) === String(id));
+
+  if (!entry) {
+    alert('Entry not found. Please refresh.');
+    return;
+  }
+
+  if (!confirm(`Delete ${entry.name} · ${entry.date}? This cannot be undone.`)) {
+    return;
+  }
+
+  const { error } = await sb
+    .from('daily_entries')
+    .delete()
+    .eq('id', String(id));
+
+  if (error) {
+    alert('Delete failed: ' + error.message);
+    return;
+  }
+
+  const { data: roleResult, error: roleError } =
+    await sb.rpc('current_user_role');
+
+  const { data: verifyRows, error: verifyError } = await sb
+    .from('daily_entries')
+    .select('id')
+    .eq('id', String(id));
+
+  if (verifyError) {
+    alert('Verification failed: ' + verifyError.message);
+    return;
+  }
+
+  if (verifyRows && verifyRows.length > 0) {
+    alert(
+      'Entry is still in cloud.\n' +
+      'App role: ' + role + '\n' +
+      'Database role: ' + (roleResult || 'NULL') + '\n' +
+      'Role check: ' + (roleError?.message || 'OK') + '\n' +
+      'Entry ID: ' + id
+    );
+    return;
+  }
+
+  await refreshData();
+  alert('Deleted and verified: ' + entry.name + ' · ' + entry.date);
+};
+
+  const entry = data.find(x => String(x.id) === String(id));
   if (!entry) {
     alert('Entry not found in current list. Please refresh.');
     return;
