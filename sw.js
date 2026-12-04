@@ -1,5 +1,4 @@
-
-const CACHE = 'qa-tracker-v4';
+const CACHE = 'qa-tracker-v5';
 
 const ASSETS = [
   './',
