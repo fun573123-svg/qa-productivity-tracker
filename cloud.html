@@ -363,7 +363,9 @@ async function importOldData(){
   if(q.error){alert('Entry import stopped: '+q.error.message);return}
   if(found)updated++;else added++;
  }
-
+ await refreshData();
+ alert(`Import completed. Processed: ${added+updated}, updated: ${updated}, skipped: ${skipped}.`);
+}
 
 function exportCSV(){
  let csv='Date,Employee,Status,Audits,Briefings,Notes\n'+data.map(x=>[x.date,x.name,x.status,x.audits,x.briefings,x.notes].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
