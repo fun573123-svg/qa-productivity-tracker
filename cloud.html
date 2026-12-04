@@ -194,7 +194,6 @@ async function refreshData(){
   }
 }
 
-
 function populate(){
  const old=$('employee').value,lo=$('lookup').value;
  $('employee').innerHTML=people.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
@@ -202,6 +201,19 @@ function populate(){
  if(people.includes(old))$('employee').value=old;
  if(people.includes(lo))$('lookup').value=lo;
 }
+
+function loadSelectedEntry(){
+ const name=$('employee').value;
+ const date=$('date').value;
+ const entry=data.find(x=>x.name===name&&x.date===date);
+
+ $('audits').value=entry?entry.audits:0;
+ $('briefings').value=entry?entry.briefings:0;
+ $('dayStatus').value=entry?entry.status:'Working';
+ $('notes').value=entry?entry.notes:'';
+}
+
+
 function workdays(month,completedOnly=false){
  let [y,m]=month.split('-').map(Number),last=(y===today.getFullYear()&&m===today.getMonth()+1)?today.getDate():new Date(y,m,0).getDate();
  if(completedOnly&&y===today.getFullYear()&&m===today.getMonth()+1)last=Math.max(0,today.getDate()-1);
